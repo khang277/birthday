@@ -1027,3 +1027,71 @@ body {
         transform: scale(1) translateY(0) rotate(0deg);
     }
 }
+/* ===== NÚT X ẨN CẢ 2 LÁ THƯ (TRÊN LÁ THƯ THƯỜNG) ===== */
+.letter-hide-all-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    border: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    color: #d81b60;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+.letter-hide-all-btn:hover {
+    transform: rotate(90deg) scale(1.1);
+    background: #d81b60;
+    color: white;
+    box-shadow: 0 8px 30px rgba(233, 30, 99, 0.3);
+}
+
+.letter-hide-all-btn:active {
+    transform: scale(0.95);
+}
+
+/* ===== NÚT ẨN LÁ THƯ ẨN (CHỈ HIỆN BACKGROUND) ===== */
+.letter-hide-btn {
+    position: sticky;
+    top: 10px;
+    float: right;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    border: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    color: #4a148c;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    margin: 5px 60px 0 0;
+}
+
+.letter-hide-btn:hover {
+    transform: rotate(90deg) scale(1.1);
+    background: #4a148c;
+    color: white;
+    box-shadow: 0 8px 30px rgba(74, 20, 140, 0.3);
+}
+
+.letter-hide-btn:active {
+    transform: scale(0.95);
+}

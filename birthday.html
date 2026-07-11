@@ -16,32 +16,37 @@
 
     <!-- Bong bóng bay nền -->
     <div class="balloons-bg">
-        <div class="balloon b1">🎈</div>
-        <div class="balloon b2">🎈</div>
-        <div class="balloon b3">🎈</div>
-        <div class="balloon b4">🎈</div>
-        <div class="balloon b5">🎈</div>
-        <div class="balloon b6">🎈</div>
-        <div class="balloon b7">🎈</div>
-        <div class="balloon b8">🎈</div>
+        <div class="balloon b1">❤️</div>
+        <div class="balloon b2">💗</div>
+        <div class="balloon b3">❤️</div>
+        <div class="balloon b4">💗</div>
+        <div class="balloon b5">❤️</div>
+        <div class="balloon b6">💗</div>
+        <div class="balloon b7">❤️</div>
+        <div class="balloon b8">💕</div>
     </div>
 
     <!-- Pháo hoa nền -->
     <div class="fireworks-bg">
-        <div class="firework f1">✨</div>
-        <div class="firework f2">🎆</div>
-        <div class="firework f3">✨</div>
-        <div class="firework f4">🎇</div>
-        <div class="firework f5">🌟</div>
+        <div class="firework f1">💝</div>
+        <div class="firework f2">💖</div>
+        <div class="firework f3">❤️</div>
+        <div class="firework f4">💗</div>
+        <div class="firework f5">❤️</div>
+        <div class="firework f6">❤️</div>
+        <div class="firework f7">❤️</div>
+        <div class="firework f8">❤️</div>
     </div>
 
     <div class="birthday-container">
         <!-- Lá thư viết tay (ban đầu) -->
         <div class="handwritten-letter" id="letter1">
+            <!-- NÚT X MỚI: Ẩn cả 2 lá thư, chỉ hiện background -->
+            <button class="letter-hide-all-btn" onclick="hideAllLetters()">✕</button>
+            
             <div class="envelope-decoration">
-                <div class="stamp">✉️</div>
-                <div class="address-line">From: Your Secret Admirer ❤️</div>
-                <div class="address-line">To: You, my love 💕</div>
+                <div class="address-line">From: Ăm chả húi ❤️</div>
+                <div class="address-line">To: Bà chả húi 💕</div>
             </div>
 
             <div class="letter-content">
@@ -62,7 +67,7 @@
 
                 <div class="letter-footer">
                     <span class="signature-line">With love,</span>
-                    <span class="signature-name">Your Secret Admirer</span>
+                    <span class="signature-name">Ăm chả húi</span>
                     <div class="heart-doodle">❤️</div>
                 </div>
             </div>
@@ -72,7 +77,11 @@
 
         <!-- Lá thư sinh nhật (ẩn - sẽ hiện ra) -->
         <div class="birthday-letter-card" id="letter2">
+            <!-- Nút đóng thư ẩn -->
             <button class="letter-close-btn" onclick="closeBirthdayLetter()">✕</button>
+            
+            <!-- Nút ẩn lá thư, chỉ hiện background -->
+            <button class="letter-hide-btn" onclick="hideLetterOnly()">⊖</button>
             
             <!-- HÌNH ẢNH TRÊN CÙNG LÁ THƯ -->
             <div class="letter-image">
@@ -85,22 +94,8 @@
                 </div>
             </div>
 
-            <!-- Phong bì của lá thư ẩn -->
-            <div class="hidden-envelope">
-                <div class="hidden-stamp">💌</div>
-                <div class="hidden-address">
-                    <div class="hidden-from">From: Your Secret Admirer ❤️</div>
-                    <div class="hidden-to">To: You, my love 💕</div>
-                </div>
-            </div>
-
             <!-- Nội dung lá thư ẩn -->
             <div class="hidden-letter-content">
-                <div class="hidden-letter-header">
-                    <span class="hidden-date">🎂 Today</span>
-                    <span class="hidden-subject">💝 A Special Message for You</span>
-                </div>
-
                 <div class="hidden-letter-body">
                     <p class="hidden-greeting">My Dearest,</p>
                     
@@ -129,16 +124,16 @@
             <div class="hidden-paper-tear"></div>
         </div>
 
-        <!-- Nút quay lại -->
+        <!-- Nút quay lại
         <button onclick="goBack()" class="back-btn">
             ⬅ Quay lại
-        </button>
+        </button> -->
     </div>
 
     <script>
         // Danh sách tin nhắn
         const messages = [
-            'V em chỉ muốn kể ghi 2 đứa gặp nhau trực tiếp t...',
+            'V em chỉ muốn kể ghi 2 đứa gặp nhau trực tiếp thôi',
             'lu mới k cho ăn đó má ơi',
             'Còn mấy thằng cho ăn là nó muốn hăm hại bé của anh r',
             'Ủa ngon mà',
@@ -151,7 +146,7 @@
             'Ngoài nhỏ Phương Hiền',
             'Tui nè',
             'Tui chứ ai',
-            'Thì có mình bà chớ ai còn hỏi nh...'
+            'Thì có mình bà chớ ai còn hỏi nữa'
         ];
 
         const icons = ['❤️', '💕', '💖', '✨', '💗', '💝', '🌟'];
@@ -242,8 +237,6 @@
             setTimeout(() => {
                 letter2.classList.remove('show');
                 letter2.classList.remove('fade-out-letter');
-                // KHÔNG set display: none để lần sau mở lại được
-                // letter2.style.display = 'none'; // BỎ DÒNG NÀY
                 
                 // Hiện lại lá thư cũ
                 letter1.style.display = 'block';
@@ -257,6 +250,59 @@
                 
                 document.body.style.overflow = 'auto';
             }, 500);
+        }
+
+        // Hàm ẩn lá thư ẩn, chỉ hiện background (nút ⊖ trong lá thư ẩn)
+        function hideLetterOnly() {
+            const letter1 = document.getElementById('letter1');
+            const letter2 = document.getElementById('letter2');
+            
+            letter2.classList.add('fade-out-letter');
+            
+            setTimeout(() => {
+                letter2.classList.remove('show');
+                letter2.classList.remove('fade-out-letter');
+                letter2.style.display = 'none';
+                
+                // Hiện lại lá thư cũ
+                letter1.style.display = 'block';
+                letter1.classList.remove('fade-out');
+                void letter1.offsetWidth;
+                letter1.classList.add('fade-in');
+                
+                setTimeout(() => {
+                    letter1.classList.remove('fade-in');
+                }, 700);
+                
+                document.body.style.overflow = 'auto';
+            }, 500);
+        }
+
+        // Hàm MỚI: Ẩn cả 2 lá thư, chỉ hiện background (nút X trong lá thư thường)
+        function hideAllLetters() {
+            const letter1 = document.getElementById('letter1');
+            const letter2 = document.getElementById('letter2');
+            
+            // Ẩn lá thư thường
+            letter1.classList.add('fade-out');
+            
+            // Nếu lá thư ẩn đang hiện thì cũng ẩn luôn
+            if (letter2.classList.contains('show')) {
+                letter2.classList.add('fade-out-letter');
+            }
+            
+            setTimeout(() => {
+                letter1.style.display = 'none';
+                letter1.classList.remove('fade-out');
+                
+                if (letter2.classList.contains('show')) {
+                    letter2.classList.remove('show');
+                    letter2.classList.remove('fade-out-letter');
+                    letter2.style.display = 'none';
+                }
+                
+                document.body.style.overflow = 'auto';
+            }, 600);
         }
 
         function goBack() {
