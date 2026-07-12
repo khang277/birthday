@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🖼️ Khám phá ảnh</title>
+    <link rel="stylesheet" href="gallery-style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        .polaroid {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transform: scale(0.8) !important;
+            transition: none !important;
+            pointer-events: none !important;
+        }
+        
+        .polaroid.ready {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: scale(1) !important;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+            pointer-events: auto !important;
+        }
+        
+        .gallery-overlay {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            z-index: 10 !important;
+            pointer-events: none !important;
+            background: rgba(200, 189, 179, 0.95) !important;
+            backdrop-filter: blur(2px) !important;
+            transition: opacity 0.3s ease, transform 0.3s ease !important;
+        }
+        
+        /* Khi đã xóa hết, ẩn hoàn toàn overlay */
+        .gallery-overlay.hidden {
+            opacity: 0 !important;
+            transform: scale(0.8) !important;
+            pointer-events: none !important;
+            display: none !important;
+        }
+        
+        .polaroid-image {
+            position: relative !important;
+            overflow: hidden !important;
+            background: #c8bdb3 !important;
+        }
+        
+        .polaroid-image img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            display: block !important;
+            position: relative !important;
+            z-index: 1 !important;
+        }
+        
+        .polaroid-image canvas {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 2 !important;
+        }
+        
+        .polaroid:not(.ready) .polaroid-image img,
+        .polaroid:not(.ready) .polaroid-image canvas {
+            display: none !important;
+        }
+        
+        .polaroid.ready .polaroid-image img,
+        .polaroid.ready .polaroid-image canvas {
+            display: block !important;
+        }
+        
+        .gallery-grid:not(.loaded) {
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .gallery-grid:not(.loaded)::after {
+            content: '🖼️ Đang tải ảnh...';
+            color: rgba(74, 26, 42, 0.5);
+            font-size: 1.2rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div class="gallery-bg">
+        <div class="balloons-bg">
+            <div class="balloon b1">🎈</div>
+            <div class="balloon b2">🎈</div>
+            <div class="balloon b3">🎈</div>
+            <div class="balloon b4">🎈</div>
+            <div class="balloon b5">🎈</div>
+            <div class="balloon b6">🎈</div>
+            <div class="balloon b7">🎈</div>
+            <div class="balloon b8">🎈</div>
+        </div>
+    </div>
+
+    <div class="gallery-container">
+        <h1 class="gallery-title">📸 Những khoảnh khắc</h1>
+        <p class="gallery-subtitle">🖌️ Bấm giữ và di chuột để cạo lớp phủ!</p>
+        
+        <div class="progress-hint">
+            <span class="hint-text">🖌️ Click và giữ chuột để cạo lớp phủ ➡</span>
+        </div>
+        
+        <div class="gallery-grid" id="galleryGrid">
+            <!-- Ảnh sẽ được tạo tự động bằng JavaScript -->
+        </div>
+
+        <button onclick="goBack()" class="back-arrow-btn" title="Quay lại">
+            ⬅
+        </button>
+    </div>
+
+    <script>
+        const imageFiles = [
+            'catim.jpg',
+            'em.jpg',
+        ];
+
+        const sampleImages = [
+            'https://picsum.photos/400/400?random=1',
+            'https://picsum.photos/400/400?random=2',
+            'https://picsum.photos/400/400?random=3',
+            'https://picsum.photos/400/400?random=4',
+            'https://picsum.photos/400/400?random=5',
+            'https://picsum.photos/400/400?random=6',
+            'https://picsum.photos/400/400?random=7',
+            'https://picsum.photos/400/400?random=8'
+        ];
+
+        let loadedCount = 0;
+        let totalImages = 0;
+        let allReady = false;
+
+        function loadImages() {
+            const grid = document.getElementById('galleryGrid');
+            const imagesToUse = imageFiles.length > 0 ? imageFiles : sampleImages;
+            totalImages = imagesToUse.length;
+            
+            imagesToUse.forEach((src, index) => {
+                const polaroid = document.createElement('div');
+                polaroid.className = 'polaroid';
+                polaroid.style.opacity = '0';
+                polaroid.style.visibility = 'hidden';
+                polaroid.style.transform = 'scale(0.8)';
+                polaroid.style.transition = 'none';
+                
+                const randomRotation = (Math.random() * 10) - 5;
+                polaroid.style.setProperty('--rotation', randomRotation + 'deg');
+                
+                const randomOffsetX = (Math.random() * 10) - 5;
+                const randomOffsetY = (Math.random() * 10) - 5;
+                polaroid.style.margin = `${8 + randomOffsetY}px ${8 + randomOffsetX}px`;
+                
+                const frame = document.createElement('div');
+                frame.className = 'polaroid-frame';
+                
+                const imageWrapper = document.createElement('div');
+                imageWrapper.className = 'polaroid-image';
+                
+                const img = document.createElement('img');
+                if (src.startsWith('http')) {
+                    img.src = src;
+                } else {
+                    img.src = `images/${src}`;
+                    img.onerror = function() {
+                        this.src = sampleImages[index % sampleImages.length];
+                    };
+                }
+                img.alt = `Ảnh ${index + 1}`;
+                img.draggable = false;
+                img.style.display = 'none';
+                
+                const canvas = document.createElement('canvas');
+                canvas.className = 'scratch-canvas';
+                canvas.style.display = 'none';
+                
+                const overlay = document.createElement('div');
+                overlay.className = 'gallery-overlay';
+                overlay.innerHTML = `
+                    <div class="overlay-content">
+                        <span class="overlay-icon">🖌️</span>
+                        <span class="overlay-text">Cạo để khám phá</span>
+                    </div>
+                `;
+                
+                const caption = document.createElement('div');
+                caption.className = 'polaroid-caption';
+                caption.textContent = `✨ Kỷ niệm ${index + 1}`;
+                
+                imageWrapper.appendChild(img);
+                imageWrapper.appendChild(canvas);
+                imageWrapper.appendChild(overlay);
+                
+                frame.appendChild(imageWrapper);
+                frame.appendChild(caption);
+                
+                polaroid.appendChild(frame);
+                grid.appendChild(polaroid);
+                
+                function markReady() {
+                    loadedCount++;
+                    img.style.display = 'block';
+                    canvas.style.display = 'block';
+                    
+                    polaroid.style.transition = 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    polaroid.style.opacity = '1';
+                    polaroid.style.visibility = 'visible';
+                    polaroid.style.transform = `rotate(${randomRotation}deg) scale(1)`;
+                    polaroid.classList.add('ready');
+                    
+                    setTimeout(() => {
+                        initScratchEffect(polaroid, canvas, overlay);
+                    }, 300);
+                    
+                    if (loadedCount >= totalImages && !allReady) {
+                        allReady = true;
+                        grid.classList.add('loaded');
+                    }
+                }
+                
+                img.onload = markReady;
+                img.onerror = markReady;
+                
+                if (img.complete) {
+                    markReady();
+                }
+                
+                polaroid.addEventListener('mouseenter', function() {
+                    if (this.classList.contains('ready')) {
+                        this.style.transform = `rotate(${randomRotation}deg) scale(1.05)`;
+                        this.style.zIndex = '10';
+                    }
+                });
+                
+                polaroid.addEventListener('mouseleave', function() {
+                    if (this.classList.contains('ready')) {
+                        this.style.transform = `rotate(${randomRotation}deg) scale(1)`;
+                        this.style.zIndex = '1';
+                    }
+                });
+            });
+            
+            if (totalImages === 0) {
+                grid.classList.add('loaded');
+            }
+        }
+
+        function initScratchEffect(item, canvas, overlay) {
+            const ctx = canvas.getContext('2d');
+            let isScratching = false;
+            let lastX = 0, lastY = 0;
+            let revealProgress = 0;
+            let isFullyRevealed = false;
+            
+            function resizeCanvas() {
+                const imageWrapper = item.querySelector('.polaroid-image');
+                const rect = imageWrapper.getBoundingClientRect();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                canvas.style.width = rect.width + 'px';
+                canvas.style.height = rect.height + 'px';
+                
+                ctx.fillStyle = '#c8bdb3';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = 'rgba(160, 148, 138, 0.3)';
+                for (let i = 0; i < 150; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    const size = Math.random() * 8 + 2;
+                    ctx.beginPath();
+                    ctx.arc(x, y, size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                ctx.strokeStyle = 'rgba(140, 128, 118, 0.2)';
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 30; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 30 + Math.random() * 50, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                
+                ctx.fillStyle = 'rgba(255,255,255,0.05)';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('SCRATCH', canvas.width/2, canvas.height/2 + 40);
+                ctx.fillText('TO REVEAL', canvas.width/2, canvas.height/2 + 70);
+            }
+            
+            window.addEventListener('resize', resizeCanvas);
+            setTimeout(resizeCanvas, 200);
+            
+            function checkFullyRevealed() {
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+                let transparentPixels = 0;
+                const totalPixels = data.length / 4;
+                
+                for (let i = 3; i < data.length; i += 4) {
+                    if (data[i] === 0) {
+                        transparentPixels++;
+                    }
+                }
+                
+                revealProgress = transparentPixels / totalPixels;
+                
+                // Nếu đã xóa hơn 98%, coi như hoàn tất
+                if (revealProgress > 0.98 && !isFullyRevealed) {
+                    isFullyRevealed = true;
+                    // Ẩn hoàn toàn overlay
+                    overlay.classList.add('hidden');
+                    overlay.style.display = 'none';
+                    overlay.style.opacity = '0';
+                    overlay.style.transform = 'scale(0.8)';
+                } else if (revealProgress <= 0.98) {
+                    isFullyRevealed = false;
+                    overlay.classList.remove('hidden');
+                    overlay.style.display = 'flex';
+                    overlay.style.opacity = 1 - revealProgress * 0.8;
+                    overlay.style.transform = `scale(${1 - revealProgress * 0.3})`;
+                }
+            }
+            
+            function scratch(x, y) {
+                if (!isScratching) return;
+                
+                const radius = 35 + Math.random() * 25;
+                
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.globalCompositeOperation = 'source-over';
+                for (let i = 0; i < 12; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = Math.random() * radius * 0.7;
+                    const px = x + Math.cos(angle) * dist;
+                    const py = y + Math.sin(angle) * dist;
+                    const size = Math.random() * 5 + 2;
+                    const alpha = Math.random() * 0.2;
+                    
+                    ctx.globalAlpha = alpha;
+                    ctx.fillStyle = '#a09088';
+                    ctx.beginPath();
+                    ctx.arc(px, py, size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                ctx.globalCompositeOperation = 'source-over';
+                
+                checkFullyRevealed();
+            }
+            
+            function getCoords(e) {
+                const imageWrapper = item.querySelector('.polaroid-image');
+                const rect = imageWrapper.getBoundingClientRect();
+                const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+                const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+                return {
+                    x: ((clientX || 0) - rect.left) * (canvas.width / rect.width),
+                    y: ((clientY || 0) - rect.top) * (canvas.height / rect.height)
+                };
+            }
+            
+            const imageWrapper = item.querySelector('.polaroid-image');
+            
+            imageWrapper.addEventListener('mousedown', function(e) {
+                isScratching = true;
+                const coords = getCoords(e);
+                lastX = coords.x;
+                lastY = coords.y;
+                scratch(coords.x, coords.y);
+            });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (!isScratching) return;
+                const coords = getCoords(e);
+                const steps = 5;
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const x = lastX + (coords.x - lastX) * t;
+                    const y = lastY + (coords.y - lastY) * t;
+                    scratch(x, y);
+                }
+                lastX = coords.x;
+                lastY = coords.y;
+            });
+            
+            document.addEventListener('mouseup', function() {
+                isScratching = false;
+            });
+            
+            imageWrapper.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                isScratching = true;
+                const coords = getCoords(e);
+                lastX = coords.x;
+                lastY = coords.y;
+                scratch(coords.x, coords.y);
+            });
+            
+            imageWrapper.addEventListener('touchmove', function(e) {
+                e.preventDefault();
+                if (!isScratching) return;
+                const coords = getCoords(e);
+                const steps = 5;
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const x = lastX + (coords.x - lastX) * t;
+                    const y = lastY + (coords.y - lastY) * t;
+                    scratch(x, y);
+                }
+                lastX = coords.x;
+                lastY = coords.y;
+            });
+            
+            imageWrapper.addEventListener('touchend', function() {
+                isScratching = false;
+            });
+            
+            imageWrapper.addEventListener('dblclick', function() {
+                resizeCanvas();
+                overlay.classList.remove('hidden');
+                overlay.style.display = 'flex';
+                overlay.style.opacity = '1';
+                overlay.style.transform = 'scale(1)';
+                isFullyRevealed = false;
+                revealProgress = 0;
+            });
+        }
+
+        function goBack() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+            
+            setTimeout(() => {
+                window.location.href = 'birthday.html';
+            }, 500);
+        }
+
+        window.onload = function() {
+            loadImages();
+        };
+    </script>
+</body>
+</html>

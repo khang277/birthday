@@ -41,7 +41,7 @@
     <div class="birthday-container">
         <!-- Lá thư viết tay (ban đầu) -->
         <div class="handwritten-letter" id="letter1">
-            <!-- NÚT X MỚI: Ẩn cả 2 lá thư, chỉ hiện background -->
+            <!-- NÚT X ẨN CẢ 2 LÁ THƯ -->
             <button class="letter-hide-all-btn" onclick="hideAllLetters()">✕</button>
             
             <div class="envelope-decoration">
@@ -75,13 +75,15 @@
             <div class="paper-tear"></div>
         </div>
 
+        <!-- NÚT MŨI TÊN CHUYỂN SANG TRANG ẢNH -->
+        <button onclick="goToGallery()" class="next-btn">
+            ⮕
+        </button>
+
         <!-- Lá thư sinh nhật (ẩn - sẽ hiện ra) -->
         <div class="birthday-letter-card" id="letter2">
             <!-- Nút đóng thư ẩn -->
             <button class="letter-close-btn" onclick="closeBirthdayLetter()">✕</button>
-            
-            <!-- Nút ẩn lá thư, chỉ hiện background -->
-            <button class="letter-hide-btn" onclick="hideLetterOnly()">⊖</button>
             
             <!-- HÌNH ẢNH TRÊN CÙNG LÁ THƯ -->
             <div class="letter-image">
@@ -123,11 +125,6 @@
 
             <div class="hidden-paper-tear"></div>
         </div>
-
-        <!-- Nút quay lại
-        <button onclick="goBack()" class="back-btn">
-            ⬅ Quay lại
-        </button> -->
     </div>
 
     <script>
@@ -213,7 +210,6 @@
             const letter1 = document.getElementById('letter1');
             const letter2 = document.getElementById('letter2');
             
-            // Reset trạng thái của letter2 trước khi hiện
             letter2.style.display = '';
             letter2.classList.remove('fade-out-letter');
             letter2.classList.remove('show');
@@ -231,14 +227,12 @@
             const letter1 = document.getElementById('letter1');
             const letter2 = document.getElementById('letter2');
             
-            // Thêm hiệu ứng fade-out
             letter2.classList.add('fade-out-letter');
             
             setTimeout(() => {
                 letter2.classList.remove('show');
                 letter2.classList.remove('fade-out-letter');
                 
-                // Hiện lại lá thư cũ
                 letter1.style.display = 'block';
                 letter1.classList.remove('fade-out');
                 void letter1.offsetWidth;
@@ -252,7 +246,6 @@
             }, 500);
         }
 
-        // Hàm ẩn lá thư ẩn, chỉ hiện background (nút ⊖ trong lá thư ẩn)
         function hideLetterOnly() {
             const letter1 = document.getElementById('letter1');
             const letter2 = document.getElementById('letter2');
@@ -264,7 +257,6 @@
                 letter2.classList.remove('fade-out-letter');
                 letter2.style.display = 'none';
                 
-                // Hiện lại lá thư cũ
                 letter1.style.display = 'block';
                 letter1.classList.remove('fade-out');
                 void letter1.offsetWidth;
@@ -278,15 +270,12 @@
             }, 500);
         }
 
-        // Hàm MỚI: Ẩn cả 2 lá thư, chỉ hiện background (nút X trong lá thư thường)
         function hideAllLetters() {
             const letter1 = document.getElementById('letter1');
             const letter2 = document.getElementById('letter2');
             
-            // Ẩn lá thư thường
             letter1.classList.add('fade-out');
             
-            // Nếu lá thư ẩn đang hiện thì cũng ẩn luôn
             if (letter2.classList.contains('show')) {
                 letter2.classList.add('fade-out-letter');
             }
@@ -303,6 +292,15 @@
                 
                 document.body.style.overflow = 'auto';
             }, 600);
+        }
+
+        function goToGallery() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+            
+            setTimeout(() => {
+                window.location.href = 'gallery.html';
+            }, 500);
         }
 
         function goBack() {
