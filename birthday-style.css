@@ -39,13 +39,16 @@ body {
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: #2d1b2e;
-    white-space: nowrap;
+    white-space: normal; /* Đổi từ nowrap sang normal */
+    word-wrap: break-word; /* Cho phép ngắt từ */
+    overflow-wrap: break-word; /* Ngắt từ khi cần */
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
     opacity: 0;
     animation: floatUp linear forwards;
     max-width: 300px;
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: 1.5; /* Thêm line-height cho đẹp */
 }
 
 /* Tin nhắn icon */

@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌌 Dải Ngân Hà</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow: hidden;
+            background: #05050f;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+        
+        .back-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d81b60, #e91e63);
+            color: white;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 30px rgba(233, 30, 99, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            font-family: 'Segoe UI', 'Arial Unicode MS', sans-serif;
+            line-height: 1;
+        }
+        
+        .back-btn:hover {
+            transform: scale(1.1) translateX(-5px);
+            box-shadow: 0 12px 40px rgba(233, 30, 99, 0.4);
+        }
+        
+        .back-btn:active {
+            transform: scale(0.9);
+        }
+        
+        .back-btn::after {
+            content: 'Quay lại';
+            position: absolute;
+            left: 70px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .back-btn:hover::after {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .instruction {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.85rem;
+            text-align: center;
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 24px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            letter-spacing: 0.5px;
+            pointer-events: none;
+            animation: fadeInOut 4s ease-in-out infinite;
+        }
+        
+        .photo-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 15, 0.75);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .photo-modal-overlay.visible {
+            display: flex;
+            opacity: 1;
+        }
+
+        .photo-modal-card {
+            width: min(420px, 88vw);
+            max-height: 80vh;
+            overflow-y: auto;
+            background: linear-gradient(160deg, rgba(30, 12, 40, 0.95), rgba(15, 8, 28, 0.97));
+            border: 1px solid rgba(255, 64, 129, 0.35);
+            border-radius: 20px;
+            padding: 26px 26px 24px;
+            color: white;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(255, 64, 129, 0.12);
+            transform: scale(0.94) translateY(10px);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .photo-modal-overlay.visible .photo-modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .photo-modal-thumb {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            object-fit: cover;
+            margin-bottom: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .photo-modal-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff80ab, #b388ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .photo-modal-text {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .photo-modal-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1.3rem;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s ease;
+        }
+
+        .photo-modal-close:hover {
+            color: #ff4081;
+        }
+        
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+        
+        @media (max-width: 768px) {
+            .photo-modal-card {
+                padding: 22px 20px 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .back-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.4rem;
+                bottom: 20px;
+                left: 20px;
+            }
+            .back-btn::after {
+                left: 60px;
+                font-size: 0.7rem;
+                padding: 4px 10px;
+            }
+            .instruction {
+                font-size: 0.65rem;
+                padding: 6px 14px;
+                bottom: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <button onclick="goBack()" class="back-btn" title="Quay lại">
+        ⬅
+    </button>
+    
+
+
+    <div class="photo-modal-overlay" id="photoModal">
+        <div class="photo-modal-card">
+            <button class="photo-modal-close" onclick="closePhotoModal()">✕</button>
+            <img class="photo-modal-thumb" id="photoModalImg" src="" alt="">
+            <div class="photo-modal-title" id="photoModalTitle"></div>
+            <div class="photo-modal-text" id="photoModalText"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    
+    <script>
+        const imageFiles = [
+            'catim.jpg',
+            'em.jpg',
+        ];
+        
+        const sampleImages = [
+            'https://picsum.photos/300/300?random=1',
+            'https://picsum.photos/300/300?random=2',
+            'https://picsum.photos/300/300?random=3',
+            'https://picsum.photos/300/300?random=4',
+            'https://picsum.photos/300/300?random=5',
+            'https://picsum.photos/300/300?random=6',
+            'https://picsum.photos/300/300?random=7',
+            'https://picsum.photos/300/300?random=8',
+            'https://picsum.photos/300/300?random=9',
+            'https://picsum.photos/300/300?random=10'
+        ];
+
+        // ===== TEXTURE HELPERS =====
+        function createCloudTexture() {
+            const w = 1024, h = 512;
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+
+            const bg = ctx.createLinearGradient(0, 0, 0, h);
+            bg.addColorStop(0, '#ff8fb8');
+            bg.addColorStop(0.35, '#ff4d94');
+            bg.addColorStop(0.6, '#c2185b');
+            bg.addColorStop(1, '#5b1a8f');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+
+            // wavy bands
+            const bandColors = ['rgba(255,255,255,0.18)', 'rgba(255,209,220,0.22)', 'rgba(179,136,255,0.2)', 'rgba(255,64,129,0.25)'];
+            for (let b = 0; b < 14; b++) {
+                const yBase = (b / 14) * h;
+                const amp = 8 + Math.random() * 22;
+                const freq = 0.008 + Math.random() * 0.01;
+                const phase = Math.random() * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(0, yBase);
+                for (let x = 0; x <= w; x += 8) {
+                    const y = yBase + Math.sin(x * freq + phase) * amp;
+                    ctx.lineTo(x, y);
+                }
+                ctx.lineTo(w, yBase + 26);
+                for (let x = w; x >= 0; x -= 8) {
+                    const y = yBase + 26 + Math.sin(x * freq + phase) * amp;
+                    ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = bandColors[b % bandColors.length];
+                ctx.fill();
+            }
+
+            // soft sparkle speckles
+            for (let i = 0; i < 250; i++) {
+                const x = Math.random() * w;
+                const y = Math.random() * h;
+                const r = Math.random() * 1.6 + 0.3;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.5})`;
+                ctx.fill();
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        function createRadialGlowTexture(hex) {
+            const size = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = size; canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const c = new THREE.Color(hex);
+            const rgb = `${Math.floor(c.r * 255)},${Math.floor(c.g * 255)},${Math.floor(c.b * 255)}`;
+            const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+            grad.addColorStop(0, `rgba(${rgb},0.55)`);
+            grad.addColorStop(0.4, `rgba(${rgb},0.22)`);
+            grad.addColorStop(1, `rgba(${rgb},0)`);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+            return new THREE.CanvasTexture(canvas);
+        }
+        
+        // Bài viết ngắn cho từng bức ảnh — chỉnh sửa tiêu đề/nội dung tại đây theo ý bạn
+        const photoArticles = [
+            { title: 'Khoảnh khắc #1', text: 'Một khoảnh khắc nhỏ nhưng đáng nhớ, được cất giữ giữa muôn vàn vì sao. Mỗi lần nhìn lại, cảm xúc lúc đó như vẫn còn nguyên vẹn.' },
+            { title: 'Khoảnh khắc #2', text: 'Có những ngày tưởng chừng bình thường lại trở thành kỷ niệm đẹp nhất. Bức ảnh này là một trong số đó.' },
+            { title: 'Khoảnh khắc #3', text: 'Nụ cười trong ảnh vẫn khiến lòng thấy ấm áp mỗi khi nhớ lại. Cảm ơn vì đã có mặt trong khoảnh khắc này.' },
+            { title: 'Khoảnh khắc #4', text: 'Một chuyến đi, một câu chuyện nhỏ, và rất nhiều niềm vui được gói gọn trong một bức ảnh.' },
+            { title: 'Khoảnh khắc #5', text: 'Đôi khi chỉ cần một tấm ảnh cũng đủ kể lại cả một ngày đáng nhớ.' },
+            { title: 'Khoảnh khắc #6', text: 'Những chi tiết nhỏ trong ảnh lại là thứ khiến kỷ niệm này trở nên đặc biệt.' },
+            { title: 'Khoảnh khắc #7', text: 'Một khung hình, một cảm xúc — được lưu giữ mãi giữa dải ngân hà này.' },
+            { title: 'Khoảnh khắc #8', text: 'Ảnh này gợi nhớ về một buổi chiều thật đẹp, thật khó quên.' },
+            { title: 'Khoảnh khắc #9', text: 'Có lẽ đây là một trong những bức ảnh mình thích nhất — đơn giản mà đầy cảm xúc.' },
+            { title: 'Khoảnh khắc #10', text: 'Một mảnh ký ức nhỏ, được gửi gắm vào không gian của những vì sao.' },
+        ];
+
+        function initGalaxy() {
+            const container = document.getElementById('canvas-container');
+            
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x05050f);
+            scene.fog = new THREE.FogExp2(0x05050f, 0.012);
+            
+            const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const introStartPos = new THREE.Vector3(6, 20, 46);
+            const introEndPos = new THREE.Vector3(0, 2.5, 9);
+            camera.position.copy(introStartPos);
+            camera.lookAt(0, 0, 0);
+            
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 0.85;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            container.appendChild(renderer.domElement);
+
+            // ===== POST-PROCESSING: SELECTIVE BLOOM (ảnh không bị ảnh hưởng) =====
+            const BLOOM_SCENE = 1;
+            const bloomLayer = new THREE.Layers();
+            bloomLayer.set(BLOOM_SCENE);
+            const darkMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            const materialCache = {};
+
+            function darkenNonBloomed(obj) {
+                if (obj.isMesh && bloomLayer.test(obj.layers) === false) {
+                    materialCache[obj.uuid] = obj.material;
+                    obj.material = darkMaterial;
+                } else if (obj.isPoints && bloomLayer.test(obj.layers) === false) {
+                    materialCache[obj.uuid] = obj.material;
+                    obj.visible = false;
+                }
+            }
+            function restoreMaterial(obj) {
+                if (materialCache[obj.uuid]) {
+                    if (obj.isMesh) obj.material = materialCache[obj.uuid];
+                    if (obj.isPoints) obj.visible = true;
+                    delete materialCache[obj.uuid];
+                }
+            }
+
+            const renderPass = new THREE.RenderPass(scene, camera);
+
+            const bloomComposer = new THREE.EffectComposer(renderer);
+            bloomComposer.renderToScreen = false;
+            bloomComposer.addPass(renderPass);
+            const bloomPass = new THREE.UnrealBloomPass(
+                new THREE.Vector2(window.innerWidth, window.innerHeight),
+                0.9,   // strength
+                0.55,  // radius
+                0.15   // threshold
+            );
+            bloomComposer.addPass(bloomPass);
+
+            const combineShader = {
+                uniforms: {
+                    baseTexture: { value: null },
+                    bloomTexture: { value: bloomComposer.renderTarget2.texture },
+                },
+                vertexShader: `
+                    varying vec2 vUv;
+                    void main() {
+                        vUv = uv;
+                        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                    }
+                `,
+                fragmentShader: `
+                    uniform sampler2D baseTexture;
+                    uniform sampler2D bloomTexture;
+                    varying vec2 vUv;
+                    void main() {
+                        gl_FragColor = texture2D(baseTexture, vUv) + vec4(1.0) * texture2D(bloomTexture, vUv);
+                    }
+                `,
+            };
+            const finalPass = new THREE.ShaderPass(new THREE.ShaderMaterial(combineShader), 'baseTexture');
+            finalPass.needsSwap = true;
+
+            const finalComposer = new THREE.EffectComposer(renderer);
+            finalComposer.addPass(renderPass);
+            finalComposer.addPass(finalPass);
+            
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.autoRotate = false; // bật lại sau khi bay giới thiệu xong
+            controls.autoRotateSpeed = 0.4;
+            controls.minDistance = 2.5;
+            controls.maxDistance = 20;
+            controls.target.set(0, 0, 0);
+            controls.rotateSpeed = 0.8;
+            controls.zoomSpeed = 1.2;
+            controls.enabled = false; // khoá thao tác người dùng trong lúc bay giới thiệu
+
+            // ===== TINH VÂN NỀN (DEPTH) =====
+            function createNebulaClouds() {
+                const group = new THREE.Group();
+                const palette = [0x7c4dff, 0x00c2d1, 0xff4081, 0xd81b60, 0x5b1a8f];
+                for (let i = 0; i < 9; i++) {
+                    const color = palette[i % palette.length];
+                    const tex = createRadialGlowTexture(color);
+                    const mat = new THREE.SpriteMaterial({
+                        map: tex,
+                        transparent: true,
+                        opacity: 0.5,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false,
+                    });
+                    const sprite = new THREE.Sprite(mat);
+                    const radius = 30 + Math.random() * 30;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+                    sprite.position.set(
+                        radius * Math.sin(phi) * Math.cos(theta),
+                        radius * Math.cos(phi) * 0.6,
+                        radius * Math.sin(phi) * Math.sin(theta)
+                    );
+                    const scale = 22 + Math.random() * 26;
+                    sprite.scale.set(scale, scale, 1);
+                    sprite.userData.driftSpeed = 0.02 + Math.random() * 0.03;
+                    sprite.userData.driftPhase = Math.random() * Math.PI * 2;
+                    sprite.userData.baseY = sprite.position.y;
+                    sprite.layers.enable(BLOOM_SCENE);
+                    group.add(sprite);
+                }
+                return group;
+            }
+            const nebula = createNebulaClouds();
+            scene.add(nebula);
+            
+            // ===== HÀNH TINH - QUẢ CẦU PHA LÊ NHIỀU MÂY =====
+            const cloudTexture = createCloudTexture();
+
+            const planetGeometry = new THREE.SphereGeometry(0.9, 96, 96);
+            const planetMaterial = new THREE.MeshPhysicalMaterial({
+                map: cloudTexture,
+                emissive: 0xff0080,
+                emissiveIntensity: 0.2,
+                emissiveMap: cloudTexture,
+                metalness: 0.2,
+                roughness: 0.15,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.03,
+                transparent: true,
+                opacity: 0.95,
+                envMapIntensity: 1.2,
+                ior: 1.5,
+                reflectivity: 0.8,
+            });
+            const planet = new THREE.Mesh(planetGeometry, planetMaterial);
+            planet.layers.enable(BLOOM_SCENE);
+            scene.add(planet);
+            
+            // Lớp phủ bên ngoài - hiệu ứng ánh sáng
+            const glowGeometry = new THREE.SphereGeometry(1.0, 64, 64);
+            const glowMaterial = new THREE.MeshBasicMaterial({
+                color: 0xff4081,
+                transparent: true,
+                opacity: 0.06,
+                side: THREE.BackSide,
+            });
+            const glowSphere = new THREE.Mesh(glowGeometry, glowMaterial);
+            glowSphere.layers.enable(BLOOM_SCENE);
+            scene.add(glowSphere);
+            
+            // Lớp mây trôi song song (thay cho wireframe cũ)
+            const swirlGeometry = new THREE.SphereGeometry(0.93, 64, 64);
+            const swirlMaterial = new THREE.MeshBasicMaterial({
+                map: cloudTexture,
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.28,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+            });
+            const swirlSphere = new THREE.Mesh(swirlGeometry, swirlMaterial);
+            swirlSphere.layers.enable(BLOOM_SCENE);
+            scene.add(swirlSphere);
+            
+            // Ánh sáng từ hành tinh
+            const planetLight = new THREE.PointLight(0xff0080, 1.4, 20);
+            planetLight.position.set(0, 0, 0);
+            scene.add(planetLight);
+            
+            // ===== VÀNH ĐAI NHIỀU TÔNG MÀU =====
+            function paintRingVertexColors(geometry, stops, brightness = 1) {
+                const pos = geometry.attributes.position;
+                const colors = new Float32Array(pos.count * 3);
+                let minR = Infinity, maxR = -Infinity;
+                for (let i = 0; i < pos.count; i++) {
+                    const r = Math.sqrt(pos.getX(i) ** 2 + pos.getY(i) ** 2);
+                    minR = Math.min(minR, r);
+                    maxR = Math.max(maxR, r);
+                }
+                const tmp = new THREE.Color();
+                for (let i = 0; i < pos.count; i++) {
+                    const r = Math.sqrt(pos.getX(i) ** 2 + pos.getY(i) ** 2);
+                    const t = (r - minR) / (maxR - minR);
+                    let idx = 0;
+                    while (idx < stops.length - 2 && t > stops[idx + 1].t) idx++;
+                    const a = stops[idx], b = stops[idx + 1];
+                    const localT = (t - a.t) / (b.t - a.t + 1e-6);
+                    tmp.copy(a.color).lerp(b.color, Math.max(0, Math.min(1, localT)));
+                    const noise = 0.85 + Math.random() * 0.3;
+                    colors[i * 3] = Math.min(1, tmp.r * noise * brightness);
+                    colors[i * 3 + 1] = Math.min(1, tmp.g * noise * brightness);
+                    colors[i * 3 + 2] = Math.min(1, tmp.b * noise * brightness);
+                }
+                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            }
+
+            const ringStops = [
+                { t: 0.0, color: new THREE.Color(0xd81b60) },
+                { t: 0.3, color: new THREE.Color(0xff4081) },
+                { t: 0.55, color: new THREE.Color(0xffd1dc) },
+                { t: 0.78, color: new THREE.Color(0xb388ff) },
+                { t: 1.0, color: new THREE.Color(0x7c4dff) },
+            ];
+
+            function createNeonRing() {
+                const group = new THREE.Group();
+                
+                const ringGeo = new THREE.RingGeometry(1.3, 2.4, 256, 1);
+                paintRingVertexColors(ringGeo, ringStops, 1.5);
+                const ringMat = new THREE.MeshBasicMaterial({
+                    color: 0xffffff,
+                    vertexColors: true,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.88,
+                    depthWrite: false,
+                    toneMapped: false,
+                });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.rotation.x = Math.PI / 2.15;
+                ring.layers.enable(BLOOM_SCENE);
+                group.add(ring);
+                
+                const ringGeo2 = new THREE.RingGeometry(1.2, 2.5, 256, 1);
+                paintRingVertexColors(ringGeo2, ringStops, 1.2);
+                const ringMat2 = new THREE.MeshBasicMaterial({
+                    color: 0xffffff,
+                    vertexColors: true,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.28,
+                    depthWrite: false,
+                    toneMapped: false,
+                });
+                const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
+                ring2.rotation.x = Math.PI / 2.18;
+                ring2.position.y = 0.02;
+                ring2.layers.enable(BLOOM_SCENE);
+                group.add(ring2);
+                
+                // Hạt phát sáng
+                const count = 18000;
+                const geo = new THREE.BufferGeometry();
+                const pos = new Float32Array(count * 3);
+                const colors = new Float32Array(count * 3);
+                const sizes = new Float32Array(count);
+                
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const r = 3.0 + Math.random() * 50;
+                    pos[i * 3] = Math.cos(angle) * r;
+                    pos[i * 3 + 1] = (Math.random() - 0.5) * 1.3;
+                    pos[i * 3 + 2] = Math.sin(angle) * r;
+                    
+                    const hue = 0.86 + Math.random() * 0.1;
+                    const isSparkle = Math.random() < 0.08;
+                    const c = isSparkle
+                        ? new THREE.Color().setHSL(0.0, 0.0, 0.95)
+                        : new THREE.Color().setHSL(hue, 0.75, 0.5 + Math.random() * 0.4);
+                    colors[i * 3] = c.r;
+                    colors[i * 3 + 1] = c.g;
+                    colors[i * 3 + 2] = c.b;
+                    
+                    sizes[i] = 0.02 + Math.random() * 0.12;
+                }
+                
+                geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+                geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+                
+                const mat = new THREE.PointsMaterial({
+                    size: 0.055,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.9,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                });
+                
+                const particles = new THREE.Points(geo, mat);
+                particles.layers.enable(BLOOM_SCENE);
+                group.add(particles);
+                
+                // Glow
+                const glowGeo = new THREE.RingGeometry(1.15, 2.7, 128);
+                const glowMat = new THREE.MeshBasicMaterial({
+                    color: 0xff0080,
+                    transparent: true,
+                    opacity: 0.03,
+                    side: THREE.DoubleSide,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                });
+                const glow = new THREE.Mesh(glowGeo, glowMat);
+                glow.rotation.x = Math.PI / 2.15;
+                glow.layers.enable(BLOOM_SCENE);
+                group.add(glow);
+                
+                return { group, ringMat, ringMat2, glowMat };
+            }
+            
+            const { group: neonRing, ringMat, ringMat2, glowMat } = createNeonRing();
+            scene.add(neonRing);
+            
+            // ===== NGÔI SAO =====
+            function createStars() {
+                const count = 6000;
+                const geo = new THREE.BufferGeometry();
+                const pos = new Float32Array(count * 3);
+                const colors = new Float32Array(count * 3);
+                
+                for (let i = 0; i < count; i++) {
+                    const radius = 15 + Math.random() * 55;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+                    pos[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                    pos[i * 3 + 1] = radius * Math.cos(phi);
+                    pos[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+                    
+                    const c = new THREE.Color().setHSL(0.55 + Math.random() * 0.1, 0.15, 0.6 + Math.random() * 0.4);
+                    colors[i * 3] = c.r;
+                    colors[i * 3 + 1] = c.g;
+                    colors[i * 3 + 2] = c.b;
+                }
+                
+                geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+                geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                
+                const mat = new THREE.PointsMaterial({
+                    size: 0.07,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.8,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                });
+                
+                return new THREE.Points(geo, mat);
+            }
+            
+            scene.add(createStars());
+            
+            // ===== ẢNH KIỂU POLAROID - NGẪU NHIÊN TRONG VÀNH ĐAI =====
+            function createPhotos() {
+                const group = new THREE.Group();
+                const list = imageFiles.length > 0 ? imageFiles : sampleImages;
+                const count = Math.min(list.length, 10);
+                const minRadius = 3.3;   // vượt qua rìa vành đai đã thu nhỏ (tới 2.7), không đè lên vành đai
+                const maxRadius = 11.0;  // nằm gọn trong vùng đốm sáng đã mở rộng (3.0 - 15.6)
+
+                const usedAngles = [];
+                
+                list.slice(0, count).forEach((src, i) => {
+                    // rải góc ngẫu nhiên nhưng tránh chồng lấn quá nhiều giữa các ảnh
+                    let angle;
+                    let attempts = 0;
+                    do {
+                        angle = Math.random() * Math.PI * 2;
+                        attempts++;
+                    } while (usedAngles.some(a => Math.abs(a - angle) < 0.35) && attempts < 20);
+                    usedAngles.push(angle);
+
+                    const r = minRadius + Math.random() * (maxRadius - minRadius);
+                    const x = Math.cos(angle) * r;
+                    const z = Math.sin(angle) * r;
+                    const y = (Math.random() - 0.5) * 1.0;
+                    
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 256;
+                    canvas.height = 300;
+                    const ctx = canvas.getContext('2d');
+                    
+                    ctx.fillStyle = '#faf6f1';
+                    ctx.fillRect(0, 0, 256, 300);
+                    ctx.fillStyle = '#ece3d8';
+                    ctx.fillRect(14, 14, 228, 228);
+                    ctx.fillStyle = '#c8bdb3';
+                    ctx.font = '22px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('📸', 128, 140);
+                    
+                    const tex = new THREE.CanvasTexture(canvas);
+                    tex.encoding = THREE.sRGBEncoding;
+                    
+                    const mat = new THREE.MeshBasicMaterial({
+                        map: tex,
+                        side: THREE.DoubleSide,
+                        transparent: true,
+                        toneMapped: false,
+                    });
+                    
+                    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.05), mat);
+                    mesh.position.set(x, y, z);
+                    mesh.userData.baseY = y;
+                    mesh.userData.bobPhase = Math.random() * Math.PI * 2;
+                    mesh.userData.bobSpeed = 0.4 + Math.random() * 0.3;
+                    mesh.userData.tilt = (Math.random() - 0.5) * 0.18;
+                    mesh.userData.article = photoArticles[i % photoArticles.length];
+                    mesh.userData.getImgSrc = () => img.src;
+                    group.add(mesh);
+                    
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = function() {
+                        ctx.clearRect(0, 0, 256, 300);
+                        ctx.fillStyle = '#faf6f1';
+                        ctx.fillRect(0, 0, 256, 300);
+                        const s = 228;
+                        ctx.drawImage(img, 14, 14, s, s);
+                        tex.needsUpdate = true;
+                    };
+                    
+                    if (src.startsWith('http')) img.src = src;
+                    else {
+                        img.src = `images/${src}`;
+                        img.onerror = () => img.src = sampleImages[i % sampleImages.length];
+                    }
+                });
+                
+                return group;
+            }
+            
+            const photos = createPhotos();
+            scene.add(photos);
+
+            // ===== DÒNG CHỮ LƠ LỬNG PHÁT SÁNG (✏️ đổi nội dung tại greetingText) =====
+            const greetingText = '';
+            function createGreetingSprite(text) {
+                const canvas = document.createElement('canvas');
+                canvas.width = 1200;
+                canvas.height = 300;
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.font = 'bold 92px "Segoe UI", Tahoma, Arial, sans-serif';
+
+                const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+                grad.addColorStop(0, '#ff80ab');
+                grad.addColorStop(0.5, '#ffe6f0');
+                grad.addColorStop(1, '#b388ff');
+
+                // vẽ nhiều lớp mờ để tạo quầng sáng quanh chữ
+                ctx.shadowColor = '#ff4081';
+                ctx.shadowBlur = 40;
+                ctx.fillStyle = grad;
+                for (let i = 0; i < 4; i++) {
+                    ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+                }
+                ctx.shadowBlur = 12;
+                ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.encoding = THREE.sRGBEncoding;
+                const mat = new THREE.SpriteMaterial({
+                    map: tex,
+                    transparent: true,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    toneMapped: false,
+                });
+                const sprite = new THREE.Sprite(mat);
+                sprite.scale.set(9, 2.25, 1);
+                sprite.position.set(0, 4.4, 0);
+                sprite.layers.enable(BLOOM_SCENE);
+                return sprite;
+            }
+            const greetingSprite = createGreetingSprite(greetingText);
+            scene.add(greetingSprite);
+
+            // ===== HALO SÁNG KHI RÊ CHUỘT VÀO ẢNH =====
+            photos.children.forEach((mesh) => {
+                const haloTex = createRadialGlowTexture(0xffffff);
+                const haloMat = new THREE.SpriteMaterial({
+                    map: haloTex,
+                    color: 0xffb3d1,
+                    transparent: true,
+                    opacity: 0,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                });
+                const halo = new THREE.Sprite(haloMat);
+                halo.scale.set(1.9, 1.9, 1);
+                halo.layers.enable(BLOOM_SCENE);
+                halo.userData.targetOpacity = 0;
+                mesh.userData.halo = halo;
+                mesh.userData.hoverScale = 1;
+                mesh.userData.targetHoverScale = 1;
+                scene.add(halo);
+            });
+
+            // ===== SAO BĂNG =====
+            function createShootingStarTexture() {
+                const w = 256, h = 32;
+                const canvas = document.createElement('canvas');
+                canvas.width = w; canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                const grad = ctx.createLinearGradient(0, 0, w, 0);
+                grad.addColorStop(0, 'rgba(255,255,255,0)');
+                grad.addColorStop(0.75, 'rgba(255,255,255,0.6)');
+                grad.addColorStop(1, 'rgba(255,255,255,1)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, h * 0.35, w, h * 0.3);
+                return new THREE.CanvasTexture(canvas);
+            }
+            const shootingStarTexture = createShootingStarTexture();
+            const shootingStars = [];
+            let nextShootingStarAt = 2 + Math.random() * 3;
+
+            function spawnShootingStar() {
+                const mat = new THREE.SpriteMaterial({
+                    map: shootingStarTexture,
+                    color: 0xffffff,
+                    transparent: true,
+                    opacity: 0,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    rotation: -0.5 - Math.random() * 0.5,
+                    toneMapped: false,
+                });
+                const sprite = new THREE.Sprite(mat);
+                const radius = 22 + Math.random() * 14;
+                const theta = Math.random() * Math.PI * 2;
+                const y = 6 + Math.random() * 16;
+                const start = new THREE.Vector3(Math.cos(theta) * radius, y, Math.sin(theta) * radius);
+                const dir = new THREE.Vector3(-1, -0.55, 0.35).normalize();
+                sprite.position.copy(start);
+                sprite.scale.set(5.5, 0.7, 1);
+                sprite.layers.enable(BLOOM_SCENE);
+                scene.add(sprite);
+                shootingStars.push({
+                    sprite,
+                    start: start.clone(),
+                    dir,
+                    distance: 16 + Math.random() * 10,
+                    elapsed: 0,
+                    duration: 0.9 + Math.random() * 0.5,
+                });
+            }
+            
+            // ===== ÁNH SÁNG =====
+            scene.add(new THREE.AmbientLight(0x404060, 0.3));
+            
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
+            dirLight.position.set(5, 10, 5);
+            scene.add(dirLight);
+            
+            const lights = [
+                { pos: [0, -5, 0], intensity: 1.0 },
+                { pos: [6, 0, 0], intensity: 0.85 },
+                { pos: [-6, 0, 0], intensity: 0.85 },
+                { pos: [0, 5, 0], intensity: 0.65 },
+                { pos: [0, 0, -6], intensity: 0.45 },
+            ];
+            
+            lights.forEach(({ pos, intensity }) => {
+                const light = new THREE.PointLight(0xff4081, intensity, 18);
+                light.position.set(pos[0], pos[1], pos[2]);
+                scene.add(light);
+            });
+            
+            // ===== TỐC ĐỘ CỐ ĐỊNH (đã bỏ bảng điều khiển) =====
+            const ringSpeed = 0.000;
+            const planetSpeed = 0.005;
+
+            // ===== CLICK / RÊ CHUỘT VÀO ẢNH =====
+            const raycaster = new THREE.Raycaster();
+            const pointer = new THREE.Vector2();
+            let pointerDownPos = null;
+            let hoveredMesh = null;
+
+            renderer.domElement.addEventListener('pointerdown', (e) => {
+                pointerDownPos = { x: e.clientX, y: e.clientY };
+            });
+
+            renderer.domElement.addEventListener('pointermove', (e) => {
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(pointer, camera);
+                const hits = raycaster.intersectObjects(photos.children, false);
+                const newHover = hits.length > 0 ? hits[0].object : null;
+
+                if (newHover !== hoveredMesh) {
+                    if (hoveredMesh) {
+                        hoveredMesh.userData.halo.userData.targetOpacity = 0;
+                        hoveredMesh.userData.targetHoverScale = 1;
+                    }
+                    if (newHover) {
+                        newHover.userData.halo.userData.targetOpacity = 0.55;
+                        newHover.userData.targetHoverScale = 1.12;
+                    }
+                    hoveredMesh = newHover;
+                    renderer.domElement.style.cursor = newHover ? 'pointer' : 'default';
+                }
+            });
+
+            renderer.domElement.addEventListener('pointerup', (e) => {
+                if (!pointerDownPos) return;
+                const dx = e.clientX - pointerDownPos.x;
+                const dy = e.clientY - pointerDownPos.y;
+                const moved = Math.sqrt(dx * dx + dy * dy);
+                pointerDownPos = null;
+                if (moved > 6) return; // đó là thao tác kéo/xoay, không phải click
+
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(pointer, camera);
+                const hits = raycaster.intersectObjects(photos.children, false);
+                if (hits.length > 0) {
+                    openPhotoModal(hits[0].object);
+                }
+            });
+
+            window.openPhotoModal = function(mesh) {
+                const article = mesh.userData.article;
+                document.getElementById('photoModalImg').src = mesh.userData.getImgSrc();
+                document.getElementById('photoModalTitle').textContent = article.title;
+                document.getElementById('photoModalText').textContent = article.text;
+                document.getElementById('photoModal').classList.add('visible');
+            };
+            
+            // ===== ANIMATION =====
+            let t = 0;
+            const dt = 0.016;
+            let introElapsed = 0;
+            const introDuration = 3.0;
+            let introDone = false;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                t += dt;
+
+                // --- Camera bay giới thiệu lúc mở đầu ---
+                if (!introDone) {
+                    introElapsed += dt;
+                    const p = Math.min(introElapsed / introDuration, 1);
+                    const eased = 1 - Math.pow(1 - p, 3); // ease-out cubic
+                    camera.position.lerpVectors(introStartPos, introEndPos, eased);
+                    camera.lookAt(0, 0, 0);
+                    if (p >= 1) {
+                        introDone = true;
+                        controls.enabled = true;
+                        controls.autoRotate = true;
+                        controls.target.set(0, 0, 0);
+                        controls.update();
+                    }
+                }
+
+                neonRing.rotation.y += ringSpeed;
+                planet.rotation.y += planetSpeed;
+                swirlSphere.rotation.y += planetSpeed * 0.55;
+                glowSphere.rotation.y += planetSpeed * 0.3;
+
+                // --- Chữ lơ lửng ---
+                greetingSprite.position.y = 4.4 + Math.sin(t * 0.5) * 0.15;
+
+                photos.children.forEach((mesh) => {
+                    mesh.position.y = mesh.userData.baseY + Math.sin(t * mesh.userData.bobSpeed + mesh.userData.bobPhase) * 0.06;
+                    // luôn quay mặt về phía camera, giữ nguyên độ nghiêng riêng của từng ảnh
+                    const tiltQuat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), mesh.userData.tilt);
+                    mesh.quaternion.copy(camera.quaternion).multiply(tiltQuat);
+
+                    // --- Sáng lên + phóng to nhẹ khi rê chuột tới ---
+                    mesh.userData.hoverScale += (mesh.userData.targetHoverScale - mesh.userData.hoverScale) * 0.15;
+                    mesh.scale.set(mesh.userData.hoverScale, mesh.userData.hoverScale, 1);
+
+                    const halo = mesh.userData.halo;
+                    halo.position.copy(mesh.position);
+                    halo.material.opacity += (halo.userData.targetOpacity - halo.material.opacity) * 0.15;
+                });
+
+                nebula.children.forEach((sprite) => {
+                    sprite.position.y = sprite.userData.baseY + Math.sin(t * sprite.userData.driftSpeed + sprite.userData.driftPhase) * 1.2;
+                });
+
+                // --- Sao băng ---
+                nextShootingStarAt -= dt;
+                if (nextShootingStarAt <= 0) {
+                    spawnShootingStar();
+                    nextShootingStarAt = 4 + Math.random() * 5;
+                }
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const s = shootingStars[i];
+                    s.elapsed += dt;
+                    const p = Math.min(s.elapsed / s.duration, 1);
+                    s.sprite.position.copy(s.start).addScaledVector(s.dir, s.distance * p);
+                    s.sprite.material.opacity = Math.sin(p * Math.PI); // sáng dần rồi mờ dần
+                    if (p >= 1) {
+                        scene.remove(s.sprite);
+                        s.sprite.material.dispose();
+                        shootingStars.splice(i, 1);
+                    }
+                }
+
+                controls.update();
+
+                scene.traverse(darkenNonBloomed);
+                bloomComposer.render();
+                scene.traverse(restoreMaterial);
+                finalComposer.render();
+            }
+            
+            animate();
+            
+            window.addEventListener('resize', () => {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+                bloomComposer.setSize(w, h);
+                finalComposer.setSize(w, h);
+            });
+        }
+        
+        function closePhotoModal() {
+            document.getElementById('photoModal').classList.remove('visible');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('photoModal').addEventListener('click', (e) => {
+                if (e.target.id === 'photoModal') closePhotoModal();
+            });
+        });
+        
+        function goBack() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+            setTimeout(() => window.location.href = 'birthday.html', 500);
+        }
+        
+        window.onload = initGalaxy;
+    </script>
+</body>
+</html>
